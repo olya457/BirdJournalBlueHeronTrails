@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, Image, Pressable, Switch, Share, Vibration, Platform, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -6,9 +6,9 @@ const BG = require('../gallery/launch_bg.png');
 
 const ICON_BELL = require('../gallery/ic_bell.png');
 const ICON_SHARE = require('../gallery/ic_share.png');
-
-const KEY_VIBRATION = '@prefs_vibration_enabled';
-const KEY_NOTIFICATIONS = '@prefs_notifications_enabled';
+const APP_NAME = 'Bird Spotter Journal';
+const APP_SHARE_URL = 'https://play.google.com/store/apps/details?id=com.bird.journal.blue.heron.trails';
+const APP_SHARE_MESSAGE = `${APP_NAME}\nTrack bird sightings, learn wetland birds, and keep trail notes.\n${APP_SHARE_URL}`;
 
 function vibPulse() {
   if (Platform.OS === 'ios') Vibration.vibrate();
@@ -16,49 +16,33 @@ function vibPulse() {
 }
 
 export default function SettingsScreen() {
-  const [vibrationEnabled, setVibrationEnabled] = useState(true);
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [vibrationSwitchOn, setVibrationSwitchOn] = useState(true);
+  const [notificationsSwitchOn, setNotificationsSwitchOn] = useState(true);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const vib = await AsyncStorage.getItem(KEY_VIBRATION);
-        if (vib !== null) setVibrationEnabled(vib === '1');
-
-        const noti = await AsyncStorage.getItem(KEY_NOTIFICATIONS);
-        if (noti !== null) setNotificationsEnabled(noti === '1');
-      } catch {}
-    })();
+  const setVibration = useCallback((value: boolean) => {
+    setVibrationSwitchOn(value);
   }, []);
 
-  const setVibration = useCallback(async (value: boolean) => {
-    setVibrationEnabled(value);
-    try {
-      await AsyncStorage.setItem(KEY_VIBRATION, value ? '1' : '0');
-    } catch {}
-    if (value) vibPulse();
+  const setNotifications = useCallback((value: boolean) => {
+    setNotificationsSwitchOn(value);
   }, []);
-
-  const setNotifications = useCallback(
-    async (value: boolean) => {
-      setNotificationsEnabled(value);
-      try {
-        await AsyncStorage.setItem(KEY_NOTIFICATIONS, value ? '1' : '0');
-      } catch {}
-      if (vibrationEnabled) vibPulse();
-    },
-    [vibrationEnabled]
-  );
 
   const onShareApp = useCallback(async () => {
-    if (vibrationEnabled) vibPulse();
+    vibPulse();
     try {
-      await Share.share({ message: 'Bird Journal — try it!' });
-    } catch {}
-  }, [vibrationEnabled]);
+      await Share.share(
+        Platform.OS === 'ios'
+          ? { title: APP_NAME, message: APP_SHARE_MESSAGE, url: APP_SHARE_URL }
+          : { title: APP_NAME, message: APP_SHARE_MESSAGE },
+        { dialogTitle: APP_NAME }
+      );
+    } catch {
+      Alert.alert('Sharing unavailable', 'Could not open sharing on this device.');
+    }
+  }, []);
 
   const onResetAllData = useCallback(() => {
-    if (vibrationEnabled) vibPulse();
+    vibPulse();
 
     Alert.alert(
       'Reset all data?',
@@ -72,11 +56,8 @@ export default function SettingsScreen() {
             try {
               await AsyncStorage.clear();
 
-              setVibrationEnabled(true);
-              setNotificationsEnabled(true);
-
-              await AsyncStorage.setItem(KEY_VIBRATION, '1');
-              await AsyncStorage.setItem(KEY_NOTIFICATIONS, '1');
+              setVibrationSwitchOn(true);
+              setNotificationsSwitchOn(true);
 
               vibPulse();
               Alert.alert('Done', 'All data has been reset.');
@@ -87,7 +68,7 @@ export default function SettingsScreen() {
         },
       ]
     );
-  }, [vibrationEnabled]);
+  }, []);
 
   return (
     <View style={s.root}>
@@ -106,7 +87,7 @@ export default function SettingsScreen() {
           </View>
 
           <Switch
-            value={notificationsEnabled}
+            value={notificationsSwitchOn}
             onValueChange={setNotifications}
             trackColor={{ false: 'rgba(255,255,255,0.22)', true: '#FF8A00' }}
             thumbColor="#ffffff"
@@ -122,7 +103,7 @@ export default function SettingsScreen() {
           </View>
 
           <Switch
-            value={vibrationEnabled}
+            value={vibrationSwitchOn}
             onValueChange={setVibration}
             trackColor={{ false: 'rgba(255,255,255,0.22)', true: '#FF8A00' }}
             thumbColor="#ffffff"

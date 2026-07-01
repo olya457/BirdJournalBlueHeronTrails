@@ -18,6 +18,7 @@ import {
   ScrollView,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
 import { launchImageLibrary } from 'react-native-image-picker';
 
 const BG = require('../gallery/launch_bg.png');
@@ -94,7 +95,6 @@ export default function TrailJournalScreen() {
   }, []);
 
   React.useEffect(() => {
-    load();
     appear.stopAnimation();
     appear.setValue(0);
     Animated.timing(appear, {
@@ -103,7 +103,13 @@ export default function TrailJournalScreen() {
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
-  }, [load, appear]);
+  }, [appear]);
+
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load])
+  );
 
   const openModal = (mode: 'add' | 'edit', entry?: Entry) => {
     if (mode === 'add') {

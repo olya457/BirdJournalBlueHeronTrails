@@ -1,4 +1,4 @@
-package com.bird.journal.blue.heron.trails
+package com.birdspotterjournal
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

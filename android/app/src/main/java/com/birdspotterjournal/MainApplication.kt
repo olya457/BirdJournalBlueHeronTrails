@@ -1,4 +1,4 @@
-package com.bird.journal.blue.heron.trails
+package com.birdspotterjournal
 
 import android.app.Application
 import com.facebook.react.PackageList
