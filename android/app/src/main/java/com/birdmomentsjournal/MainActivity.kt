@@ -1,4 +1,4 @@
-package com.birdspotterjournal
+package com.birdmomentsjournal
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
